@@ -1,50 +1,20 @@
-/* Reset default browser styles */
-* {
+/* Fullscreen globe */
+html, body {
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
-}
-
-/* Fullscreen html & body */
-html, body {
     width: 100%;
     height: 100%;
     overflow: hidden;
     font-family: Arial, sans-serif;
 }
 
-/* Fullscreen Cesium container */
 #cesiumContainer {
     width: 100%;
     height: 100%;
     display: block;
-}
-
-/* Cursor feedback for globe interaction */
-#cesiumContainer {
     cursor: grab;
 }
 
 #cesiumContainer:active {
     cursor: grabbing;
 }
-
-/* Optional overlay UI styling (future features: lat/lon, zoom, fly-to buttons) */
-.overlay-ui {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    background: rgba(0, 0, 0, 0.4);
-    color: #fff;
-    padding: 8px 12px;
-    border-radius: 6px;
-    font-size: 14px;
-    pointer-events: none; /* prevents blocking globe interaction */
-}
-
-/* Optional: hide Cesium credits during development */
-/*
-.cesium-credit {
-    display: none !important;
-}
-*/

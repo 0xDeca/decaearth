@@ -1,9 +1,9 @@
-// ==================== CESIUM ION SETUP ====================
-Cesium.Ion.defaultAccessToken = "YOUR_CESIUM_ION_TOKEN_HERE"; // Replace with your token
+// Offline DecaEarth (no Cesium Ion token needed)
+Cesium.Ion.defaultAccessToken = "";
 
-// 1️⃣ Initialize the viewer
+// Initialize viewer with flat terrain
 const viewer = new Cesium.Viewer("cesiumContainer", {
-    terrainProvider: Cesium.createWorldTerrain(),
+    terrainProvider: new Cesium.EllipsoidTerrainProvider(),
     animation: false,
     timeline: false,
     baseLayerPicker: false,
@@ -15,18 +15,23 @@ const viewer = new Cesium.Viewer("cesiumContainer", {
     selectionIndicator: false
 });
 
-// 2️⃣ Enable realism effects
+// Add offline world map imagery
+viewer.imageryLayers.addImageryProvider(
+    new Cesium.SingleTileImageryProvider({
+        url: "world_map.jpg", // put this in your project folder
+        rectangle: Cesium.Rectangle.fromDegrees(-180, -90, 180, 90)
+    })
+);
+
+// Enable realism effects
 viewer.scene.globe.enableLighting = true;
 viewer.scene.fog.enabled = true;
 viewer.scene.skyAtmosphere.show = true;
 
-// 3️⃣ Add global 3D buildings
-viewer.scene.primitives.add(Cesium.createOsmBuildings());
-
-// 4️⃣ Configure smooth camera controls
+// Camera controls
 const camCtrl = viewer.scene.screenSpaceCameraController;
-camCtrl.minimumZoomDistance = 2;          // Street level
-camCtrl.maximumZoomDistance = 20000000;   // Space level
+camCtrl.minimumZoomDistance = 2;           // street level
+camCtrl.maximumZoomDistance = 20000000;    // space level
 camCtrl.inertiaSpin = 0.9;
 camCtrl.inertiaTranslate = 0.9;
 camCtrl.inertiaZoom = 0.8;
@@ -36,14 +41,14 @@ camCtrl.zoomEventTypes = [
     Cesium.CameraEventType.PINCH
 ];
 
-// 5️⃣ Start the camera from space
+// Start from space
 viewer.camera.flyTo({
-    destination: Cesium.Cartesian3.fromDegrees(3.3792, 6.5244, 20000000), // Lagos example
+    destination: Cesium.Cartesian3.fromDegrees(0, 0, 20000000),
     duration: 3,
     easingFunction: Cesium.EasingFunction.CUBIC_IN_OUT
 });
 
-// 6️⃣ Cinematic flyTo function
+// Fly to function
 function flyToLocation(lon, lat, height = 500) {
     viewer.camera.flyTo({
         destination: Cesium.Cartesian3.fromDegrees(lon, lat, height),
@@ -51,13 +56,13 @@ function flyToLocation(lon, lat, height = 500) {
         easingFunction: Cesium.EasingFunction.CUBIC_IN_OUT,
         orientation: {
             heading: viewer.camera.heading,
-            pitch: Cesium.Math.toRadians(-30),  // tilt down like Google Earth
+            pitch: Cesium.Math.toRadians(-30),
             roll: 0
         }
     });
 }
 
-// 7️⃣ Click-to-fly anywhere on terrain
+// Click-to-fly anywhere
 viewer.canvas.addEventListener("click", (e) => {
     const pickRay = viewer.camera.getPickRay(e.position);
     const pickPos = viewer.scene.globe.pick(pickRay, viewer.scene);
@@ -65,9 +70,9 @@ viewer.canvas.addEventListener("click", (e) => {
         const carto = Cesium.Cartographic.fromCartesian(pickPos);
         const lon = Cesium.Math.toDegrees(carto.longitude);
         const lat = Cesium.Math.toDegrees(carto.latitude);
-        flyToLocation(lon, lat, 500); // ~street level
+        flyToLocation(lon, lat, 500);
     }
 });
 
-// 8️⃣ Expose flyToLocation globally for console / dev use
+// Expose flyToLocation globally
 window.flyToLocation = flyToLocation;
