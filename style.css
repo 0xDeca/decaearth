@@ -18,3 +18,50 @@ html, body {
 #cesiumContainer:active {
     cursor: grabbing;
 }
+
+/* Hide Cesium ion logo and credits */
+.cesium-credit-logo,
+.cesium-credit-privacy,
+.cesium-credit-textContainer,
+.cesium-viewer-bottom {
+    display: none !important;
+    visibility: hidden !important;
+}
+
+/* Zoom control buttons */
+.zoom-controls {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 100;
+}
+
+.zoom-btn {
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 8px;
+    background: rgba(42, 42, 42, 0.9);
+    color: white;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.zoom-btn:hover {
+    background: rgba(60, 60, 60, 0.95);
+    transform: scale(1.1);
+}
+
+.zoom-btn:active {
+    transform: scale(0.95);
+    background: rgba(80, 80, 80, 0.95);
+}

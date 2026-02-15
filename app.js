@@ -12,7 +12,9 @@ const viewer = new Cesium.Viewer("cesiumContainer", {
     sceneModePicker: false,
     navigationHelpButton: false,
     infoBox: false,
-    selectionIndicator: false
+    selectionIndicator: false,
+    creditContainer: document.createElement('div'),
+    CreditsDisplay: false
 });
 
 // Add offline world map imagery
@@ -28,18 +30,22 @@ viewer.scene.globe.enableLighting = true;
 viewer.scene.fog.enabled = true;
 viewer.scene.skyAtmosphere.show = true;
 
-// Camera controls
+// Camera controls with zoom effects enabled
 const camCtrl = viewer.scene.screenSpaceCameraController;
 camCtrl.minimumZoomDistance = 2;           // street level
 camCtrl.maximumZoomDistance = 20000000;    // space level
 camCtrl.inertiaSpin = 0.9;
 camCtrl.inertiaTranslate = 0.9;
-camCtrl.inertiaZoom = 0.8;
+camCtrl.inertiaZoom = 0.9;                // Smooth zoom inertia
 camCtrl.enableTilt = true;
+camCtrl.enableZoom = true;                // Enable zoom
 camCtrl.zoomEventTypes = [
     Cesium.CameraEventType.WHEEL,
-    Cesium.CameraEventType.PINCH
+    Cesium.CameraEventType.PINCH,
+    Cesium.CameraEventType.RIGHT_DRAG
 ];
+camCtrl.enableRotate = true;
+camCtrl.enableTranslate = true;
 
 // Start from space
 viewer.camera.flyTo({
@@ -76,3 +82,39 @@ viewer.canvas.addEventListener("click", (e) => {
 
 // Expose flyToLocation globally
 window.flyToLocation = flyToLocation;
+
+// Zoom button controls
+const zoomInBtn = document.getElementById('zoomIn');
+const zoomOutBtn = document.getElementById('zoomOut');
+
+zoomInBtn.addEventListener('click', () => {
+    const camera = viewer.camera;
+    const currentHeight = camera.positionCartographic.height;
+    const zoomFactor = 0.5;
+    const newHeight = Math.max(camCtrl.minimumZoomDistance, currentHeight * zoomFactor);
+    camera.flyTo({
+        destination: Cesium.Cartesian3.fromRadians(
+            camera.positionCartographic.longitude,
+            camera.positionCartographic.latitude,
+            newHeight
+        ),
+        duration: 0.5,
+        easingFunction: Cesium.EasingFunction.CUBIC_OUT
+    });
+});
+
+zoomOutBtn.addEventListener('click', () => {
+    const camera = viewer.camera;
+    const currentHeight = camera.positionCartographic.height;
+    const zoomFactor = 2;
+    const newHeight = Math.min(camCtrl.maximumZoomDistance, currentHeight * zoomFactor);
+    camera.flyTo({
+        destination: Cesium.Cartesian3.fromRadians(
+            camera.positionCartographic.longitude,
+            camera.positionCartographic.latitude,
+            newHeight
+        ),
+        duration: 0.5,
+        easingFunction: Cesium.EasingFunction.CUBIC_OUT
+    });
+});
